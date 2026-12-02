@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>彈性工作安排、工作滿意度與離職傾向問卷</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1f2328; --muted: #5d6470;
+    --line: #dcdad3; --accent: #2f5d50; --accent-soft: #e3ede9; --warn: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.6; -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.35rem; line-height: 1.4; margin: 0 0 4px; }
+  .en { color: var(--muted); font-size: .92em; }
+  h1 .en { display: block; font-size: .95rem; font-weight: 500; margin-top: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin: 16px 0; }
+  .card p { margin: 0 0 12px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  button.primary {
+    display: block; width: 100%; padding: 15px 18px; font-size: 1.05rem; font-weight: 600;
+    background: var(--accent); color: #fff; border: 0; border-radius: 12px; cursor: pointer;
+  }
+  button.primary:disabled { opacity: .55; cursor: default; }
+  .legend { font-size: .9rem; color: var(--muted); }
+  .legend div { display: flex; gap: 8px; }
+  .legend b { color: var(--ink); min-width: 1.2em; }
+  .progress { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .progress small { color: var(--muted); }
+  .section-title { font-weight: 700; margin: 28px 0 4px; }
+  fieldset.q { min-width: 0; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0; }
+  .q.missing { border-color: var(--warn); box-shadow: 0 0 0 2px rgba(179,38,30,.15); }
+  .q .num { font-weight: 700; color: var(--accent); }
+  .q .zh { margin: 2px 0 2px; font-weight: 600; }
+  .q .en { margin: 0 0 12px; }
+  .opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .opts label { display: block; cursor: pointer; }
+  .opts input { position: absolute; opacity: 0; pointer-events: none; }
+  .opts span {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 56px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 10px;
+    text-align: center; font-size: .72rem; line-height: 1.25; color: var(--muted); background: #fff;
+  }
+  .opts span b { font-size: 1.15rem; color: var(--ink); }
+  .opts input:checked + span { background: var(--accent); border-color: var(--accent); color: #e9f2ef; }
+  .opts input:checked + span b { color: #fff; }
+  .opts input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .msg { color: var(--warn); font-weight: 600; margin: 12px 0; min-height: 1.4em; }
+  .end { text-align: center; padding: 40px 20px; }
+  .end h2 { margin: 0 0 8px; }
+  @media (max-width: 420px) { .opts span .lab { display: none; } .opts span { min-height: 48px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>彈性工作安排、工作滿意度與離職傾向問卷
+    <span class="en">Survey on Flexible Work Arrangements, Job Satisfaction and Turnover Intentions</span>
+  </h1>
+
+  <!-- 說明與同意頁 -->
+  <section id="page-intro" class="page active">
+    <div class="card">
+      <p>您好！本問卷為國立中山大學課程期末報告之用，目的在了解彈性工作安排、工作滿意度與離職傾向之間的關係。問卷共 19 題，約需 3–5 分鐘。</p>
+      <p class="en">Hello! This survey is part of a course final project at National Sun Yat-sen University. It explores how flexible work arrangements relate to job satisfaction and turnover intentions. There are 19 questions, taking about 3–5 minutes.</p>
+      <p>本問卷採匿名方式，不會收集姓名、學號、Email 或電話等個人資料，所得資料僅供課堂報告分析使用。您可以隨時停止作答。</p>
+      <p class="en">This survey is anonymous. No name, student ID, email or phone number is collected, and responses are used only for class analysis. You may stop at any time.</p>
+    </div>
+    <div class="card legend">
+      <p style="margin-bottom:6px">作答方式：請依您的實際感受，選擇最符合的選項。<br><span class="en">Please choose the option that best reflects how you feel.</span></p>
+      <div><b>1</b> 非常不同意 Strongly disagree</div>
+      <div><b>2</b> 不同意 Disagree</div>
+      <div><b>3</b> 普通 Neutral</div>
+      <div><b>4</b> 同意 Agree</div>
+      <div><b>5</b> 非常同意 Strongly agree</div>
+    </div>
+    <button class="primary" id="btn-agree" type="button">我同意參與 / I agree to participate</button>
+  </section>
+
+  <!-- 題目頁 -->
+  <section id="page-survey" class="page">
+    <div class="progress">
+      <div class="bar"><span id="bar"></span></div>
+      <small id="progress-text">已作答 0 / 19</small>
+    </div>
+    <form id="form" novalidate></form>
+    <div class="msg" id="msg" role="alert"></div>
+    <button class="primary" id="btn-submit" type="button">送出 / Submit</button>
+  </section>
+
+  <!-- 結束頁 -->
+  <section id="page-end" class="page">
+    <div class="card end">
+      <h2>感謝作答！</h2>
+      <p class="en">Thank you for your participation!</p>
+      <p>您的回覆已成功送出。<br><span class="en">Your responses have been submitted.</span></p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // 部署 Apps Script 後，把網頁應用程式網址貼在這裡
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzq6I7ohE6UorWwwFrW_HS7fydjljd5B_cfLN8HvfTpCc2wRHgepxPzIwlrn4aNNJZ9/exec';
+
+  var SECTIONS = [
+    { title: '第一部分：彈性工作安排', en: 'Part 1: Flexible Work Arrangements', items: [
+      ['Flexible Work Arrangements help me balance life commitments.', '彈性工作安排幫助我平衡生活中的各種事務。'],
+      ['I cannot afford the loss of pay associated with most Flexible Work Arrangements.', '我無法承擔多數彈性工作安排所帶來的薪資損失。'],
+      ["Flexible Work Arrangements don't suit me because they tend to make me feel disconnected from the workplace.", '彈性工作安排不適合我，因為它們往往讓我覺得與職場疏離。'],
+      ['Working shorter hours would negatively impact on my career progress within the organization.', '縮短工時會對我在組織內的職涯發展造成負面影響。'],
+      ['Working more flexible hours is essential for me to attend to family responsibilities.', '採用較彈性的工作時間，對我照顧家庭責任而言是不可或缺的。'],
+      ['Flexible Work Arrangements are essential for me to participate in family and social events.', '彈性工作安排對我參與家庭與社交活動而言是不可或缺的。'],
+      ["Flexible Work Arrangements enable me to focus more on the job when I'm at the workplace.", '彈性工作安排讓我在工作場所時更能專注於工作。'],
+      ['People at my workplace react negatively to people using Flexible Work Arrangements.', '我工作場所中的人，對使用彈性工作安排的人有負面反應。'],
+      ['People using Flexible Work Arrangements usually have less commitment to their work roles.', '使用彈性工作安排的人，通常對其工作角色較不投入。'],
+      ['People using Flexible Work Arrangements often miss important work events or communications, such as staff meetings, training sessions, important notices, etc.', '使用彈性工作安排的人，常錯過重要的工作活動或溝通，例如員工會議、訓練課程、重要通知等。']
+    ]},
+    { title: '第二部分：工作滿意度', en: 'Part 2: Job Satisfaction', items: [
+      ['I like the kind of work I do.', '我喜歡我所做的這類工作。'],
+      ['I like my job better than the average worker does.', '我比一般工作者更喜歡我的工作。'],
+      ['I find real enjoyment in my work.', '我在工作中真正感到愉快。'],
+      ['I feel a great sense of personal satisfaction when I do my job well.', '當我把工作做好時，我會感到很大的個人成就感。'],
+      ['Considering everything, I am satisfied with my job.', '整體而言，我對我的工作感到滿意。']
+    ]},
+    { title: '第三部分：離職傾向', en: 'Part 3: Turnover Intentions', items: [
+      ['I often think about leaving my current job.', '我經常想到要離開目前的工作。'],
+      ['Maybe next year I will leave my current company and start working for someone else.', '也許明年我就會離開目前的公司，改為別人工作。'],
+      ['I plan to stay in this company for a longer time to develop my career.', '我打算長期留在這家公司以發展我的職涯。'],
+      ["I probably won't have a bright future if I stay in this company.", '如果我留在這家公司，我大概不會有光明的未來。']
+    ]}
+  ];
+
+  var LABELS = ['非常不同意', '不同意', '普通', '同意', '非常同意'];
+  var TOTAL = 19;
+  var startedAt = null;
+  var submitting = false;
+
+  function $(id) { return document.getElementById(id); }
+
+  function makeId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(b);
+    return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+
+  function show(id) {
+    var pages = document.querySelectorAll('.page');
+    for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+    $(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function build() {
+    var form = $('form');
+    var n = 0;
+    SECTIONS.forEach(function (sec) {
+      var h = el('div', 'section-title', sec.title + ' ');
+      h.appendChild(el('span', 'en', sec.en));
+      form.appendChild(h);
+      sec.items.forEach(function (it) {
+        n++;
+        var q = el('fieldset', 'q');
+        q.id = 'q' + n;
+        var zh = el('p', 'zh');
+        zh.appendChild(el('span', 'num', 'Q' + n + '. '));
+        zh.appendChild(document.createTextNode(it[1]));
+        q.appendChild(zh);
+        q.appendChild(el('p', 'en', it[0]));
+        var opts = el('div', 'opts');
+        for (var v = 1; v <= 5; v++) {
+          var lab = el('label');
+          var inp = document.createElement('input');
+          inp.type = 'radio'; inp.name = 'q' + n; inp.value = String(v);
+          inp.setAttribute('aria-label', 'Q' + n + ' ' + v + ' ' + LABELS[v - 1]);
+          var sp = el('span');
+          sp.appendChild(el('b', null, String(v)));
+          sp.appendChild(el('span', 'lab', LABELS[v - 1]));
+          lab.appendChild(inp); lab.appendChild(sp);
+          opts.appendChild(lab);
+        }
+        q.appendChild(opts);
+        form.appendChild(q);
+      });
+    });
+    form.addEventListener('change', function (ev) {
+      var fs = ev.target.closest('fieldset');
+      if (fs) fs.classList.remove('missing');
+      updateProgress();
+    });
+  }
+
+  function getAnswers() {
+    var ans = {}, missing = [];
+    for (var i = 1; i <= TOTAL; i++) {
+      var c = document.querySelector('input[name="q' + i + '"]:checked');
+      if (c) ans['q' + i] = parseInt(c.value, 10); else missing.push(i);
+    }
+    return { ans: ans, missing: missing };
+  }
+
+  function updateProgress() {
+    var done = TOTAL - getAnswers().missing.length;
+    $('bar').style.width = (done / TOTAL * 100) + '%';
+    $('progress-text').textContent = '已作答 ' + done + ' / ' + TOTAL;
+  }
+
+  $('btn-agree').addEventListener('click', function () {
+    if (!startedAt) startedAt = new Date().toISOString();
+    show('page-survey');
+  });
+
+  $('btn-submit').addEventListener('click', function () {
+    if (submitting) return;
+    var r = getAnswers();
+    var msg = $('msg');
+    if (r.missing.length) {
+      r.missing.forEach(function (i) { $('q' + i).classList.add('missing'); });
+      msg.textContent = '還有 ' + r.missing.length + ' 題未作答（Q' + r.missing.join('、Q') + '）。 / Please answer all questions.';
+      $('q' + r.missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    submitting = true;
+    var btn = $('btn-submit');
+    btn.disabled = true;
+    btn.textContent = '送出中… / Submitting…';
+    msg.textContent = '';
+
+    var payload = { id: makeId(), startedAt: startedAt, submittedAt: new Date().toISOString() };
+    for (var i = 1; i <= TOTAL; i++) payload['q' + i] = r.ans['q' + i];
+
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.ok === true) { show('page-end'); return; }
+        throw new Error('rejected');
+      })
+      .catch(function () {
+        submitting = false;
+        btn.disabled = false;
+        btn.textContent = '重新送出 / Try again';
+        msg.textContent = '送出失敗，請檢查網路後再按一次。 / Submission failed, please try again.';
+      });
+  });
+
+  build();
+  updateProgress();
+})();
+</script>
+</body>
+</html>
